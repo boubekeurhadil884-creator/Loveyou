@@ -1,0 +1,65 @@
+import math
+import tkinter as tk
+
+TEXT = "LOVE U"
+CHARS = " .:-=+*#%@"
+
+class LoveAsciiApp:
+    def __init__(self, root: tk.Tk):
+        self.root = root
+        self.root.title("Love4u")
+        self.root.configure(bg="#050507")
+
+        self.canvas = tk.Canvas(
+            root, width=760, height=260,
+            bg="#050507", highlightthickness=0
+        )
+        self.canvas.pack(padx=16, pady=16)
+
+        self.t = 0.0
+        self.render()
+OK
+    def render(self):
+        self.canvas.delete("all")
+        self.t += 0.12
+
+        # رسم النص الأساسي على شبكة نقطية ثم تطبيق موجة ضوئية
+        cols, rows = 84, 18
+        off_canvas = tk.Canvas(self.root, width=1, height=1)
+        off_canvas.destroy()
+
+        # قناع بسيط لحروف LOVE U عبر رسمها مؤقتاً وتوليد تأثير المسح
+        beam_x = (math.sin(self.t * 0.45) * 0.5 + 0.5) * cols
+
+        # رسم النص كطبقات متوهجة مع تأثير مسح أفقي
+        for i, ch in enumerate(TEXT):
+            x = 95 + i * 96
+            y = 130
+            pulse = 0.5 + 0.5 * math.sin(self.t * 2.2 - i * 0.6)
+            color = "#ff5500" if pulse > 0.55 else "#b81d13"
+
+            # توهج خلفي
+            self.canvas.create_text(
+                x + 2, y + 2, text=ch,
+                font=("Courier New", 92, "bold"), fill="#4a0c06"
+            )
+            # الحرف الأساسي
+            self.canvas.create_text(
+                x, y, text=ch,
+                font=("Courier New", 92, "bold"), fill=color
+            )
+
+        # خطوط مسح (scanlines) لإعطاء طابع ASCII/CRT
+        for y in range(0, 260, 5):
+            alpha_shift = int(abs((y / 5) - (beam_x * 0.4)))
+            if alpha_shift < 3:
+                self.canvas.create_line(0, y, 760, y, fill="#ffaa33", width=1)
+            else:
+                self.canvas.create_line(0, y, 760, y, fill="#050507", width=1)
+
+        self.root.after(40, self.render)
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    LoveAsciiApp(root)
+    root.mainloop()
